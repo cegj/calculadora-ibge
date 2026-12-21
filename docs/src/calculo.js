@@ -40,6 +40,14 @@ export function calcularFunpresp(base, tetoRGPS, aliquota) {
   return aplicarAliquota(base - tetoRGPS, aliquota);
 }
 
+/**
+ * Base do IR: rendimento tributável menos o maior entre as deduções legais
+ * (PSS, Funpresp, dependentes) e o desconto simplificado mensal.
+ */
+export function baseDoIR(rendimentoTributavel, deducoesLegais, ir) {
+  return rendimentoTributavel - Math.max(deducoesLegais, ir.descontoSimplificado ?? 0);
+}
+
 /** IRRF mensal pela tabela progressiva, com a redução da Lei 15.270/2025. */
 export function calcularIR(baseIR, rendimentoTributavel, ir) {
   if (baseIR <= 0) return 0;
@@ -169,9 +177,16 @@ export function calcularMensal(entrada, tabela, parametros) {
   const funpresp = e.regime === 'RPC' ? calcularFunpresp(baseContribuicao, p.previdencia.tetoRGPS, e.aliquotaFunpresp) : 0;
   const sindicato = e.sindicalizado ? aplicarAliquota(baseContribuicao, p.sindicato.aliquota) : 0;
 
-  const rendimentoTributavel = baseContribuicao + e.funcao + e.substituicao + terco + outrosTrib - e.faltas;
-  const baseIR = rendimentoTributavel - pss - funpresp - e.dependentesIR * p.impostoDeRenda.deducaoPorDependente;
-  const ir = calcularIR(baseIR, rendimentoTributavel, p.impostoDeRenda);
+  const pir = p.impostoDeRenda;
+  const deducaoDependentes = e.dependentesIR * pir.deducaoPorDependente;
+  const rendimentoTributavel = baseContribuicao + e.funcao + e.substituicao + outrosTrib - e.faltas;
+  // A redução da Lei 15.270 olha o total tributável do mês, incluindo o 1/3 de férias.
+  const rendimentoDoMes = rendimentoTributavel + terco;
+  const baseIR = baseDoIR(rendimentoTributavel, pss + funpresp + deducaoDependentes, pir);
+  const ir = calcularIR(baseIR, rendimentoDoMes, pir);
+  // IR do 1/3 de férias: em separado, só com dependentes ou o desconto simplificado (é o que o SIAPE faz).
+  const baseIRFerias = terco ? baseDoIR(terco, deducaoDependentes, pir) : 0;
+  const irFerias = terco ? calcularIR(baseIRFerias, rendimentoDoMes, pir) : 0;
 
   const descontos = [
     linha('pss', 'Contribuição previdenciária (PSS)', pss),
@@ -179,10 +194,11 @@ export function calcularMensal(entrada, tabela, parametros) {
     linha('sindicato', 'Mensalidade sindical', sindicato),
     linha('faltas', 'Faltas', e.faltas),
     linha('ir', 'Imposto de renda retido na fonte', ir),
+    linha('ir-ferias', 'IRRF - férias', irFerias),
     ...e.outrosDescontos.map((d, i) => linha(`outro-desc-${i}`, d.descricao, d.valor)),
   ];
 
-  return totalizar(rendimentos, descontos, baseContribuicao, baseIR);
+  return { ...totalizar(rendimentos, descontos, baseContribuicao, baseIR), baseIRFerias: terco ? baseIRFerias : null };
 }
 
 /**
@@ -202,7 +218,7 @@ export function calcular13(entrada, tabela, parametros, opcoes = {}) {
   const pss = calcularPSS(base, p.previdencia, e.regime);
   const funpresp = e.regime === 'RPC' ? calcularFunpresp(base, p.previdencia.tetoRGPS, e.aliquotaFunpresp) : 0;
   const rendimentoTributavel = base + parteFuncao;
-  const baseIR = rendimentoTributavel - pss - funpresp - e.dependentesIR * p.impostoDeRenda.deducaoPorDependente;
+  const baseIR = baseDoIR(rendimentoTributavel, pss + funpresp + e.dependentesIR * p.impostoDeRenda.deducaoPorDependente, p.impostoDeRenda);
   const ir = calcularIR(baseIR, rendimentoTributavel, p.impostoDeRenda);
 
   const rendimentos = [
@@ -218,12 +234,12 @@ export function calcular13(entrada, tabela, parametros, opcoes = {}) {
   return totalizar(rendimentos, descontos, base, baseIR);
 }
 
-/** 1ª parcela do 13º: metade da base de contribuição proporcional aos meses do ano, sem descontos. */
+/** 1ª parcela do 13º: metade da remuneração do mês (base de contribuição + função), proporcional aos meses do ano, sem descontos. */
 export function calcularAdiantamento13(entrada, tabela, opcoes = {}) {
   const e = { ...PADRAO, ...entrada };
   const { mesesNoAno = 12 } = opcoes;
   const f = parcelasFixas(e, tabela);
-  const base = f.vencimentoBasico + f.gdibgeInstitucional + f.gdibgeIndividual + f.rt;
+  const base = f.vencimentoBasico + f.gdibgeInstitucional + f.gdibgeIndividual + f.rt + e.funcao;
   return Math.floor(Math.floor((base * mesesNoAno) / 12) / 2);
 }
 
@@ -251,7 +267,7 @@ export function calcularFolha(entrada, tabela, parametros, opcoes = {}) {
     descontos.push(...decimo.descontos);
     baseIR13 = decimo.baseIR;
   }
-  return { ...totalizar(rendimentos, descontos, mensal.baseContribuicao, mensal.baseIR), baseIR13 };
+  return { ...totalizar(rendimentos, descontos, mensal.baseContribuicao, mensal.baseIR), baseIRFerias: mensal.baseIRFerias, baseIR13 };
 }
 
 /** Diferença entre duas simulações (b − a). */

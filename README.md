@@ -48,15 +48,17 @@ npm test
 
 ## Regras de férias e 13º
 
-- **1/3 de férias:** um terço de VB + GDIBGE + RT + função. Não tem PSS nem Funpresp; soma-se aos rendimentos do mês na base do IR.
-- **1ª parcela do 13º:** metade da base de contribuição (proporcional aos meses trabalhados), sem descontos.
+- **1/3 de férias:** um terço de VB + GDIBGE + RT + função. Não tem PSS nem Funpresp. O IR é calculado em separado, deduzindo o maior entre dependentes e o desconto simplificado (R$ 607,20).
+- **1ª parcela do 13º:** metade de VB + GDIBGE + RT + função do mês (proporcional aos meses trabalhados), sem descontos.
 - **2ª parcela do 13º:** 13º integral (base proporcional + função proporcional aos meses com função) menos a 1ª parcela. PSS, Funpresp e IR são calculados sobre o valor integral, em separado da folha do mês.
+
+Em todo cálculo de IR, a base deduz o maior entre as deduções legais (PSS, Funpresp, dependentes) e o desconto simplificado.
 
 ## Limitações conhecidas
 
 - PSS acima do teto para quem está no RPPS sem limite (ingresso antes de 2013, sem migração) ainda não está cadastrado.
 - Saúde suplementar: a faixa de renda usa VB + GDIBGE + RT + função do titular. O valor real é limitado ao custo do plano, que o simulador não conhece.
-- O IR do 1/3 de férias é calculado junto com o mês; ainda não foi conferido com um contracheque real de férias.
+- A parte da substituição no 13º ("GRAT NAT - SUBSTITUICAO") e o IR correspondente não são simulados.
 - A redução da Lei 15.270 usa o rendimento tributável do mês; só importa para rendas até R$ 7.350,00.
 
 Os valores simulados podem conter erros e não substituem o contracheque oficial.

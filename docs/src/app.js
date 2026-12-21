@@ -124,6 +124,7 @@ function mostrarFolha(secao, folha) {
     ['Líquido', folha.liquido],
     ['Base de contribuição', folha.baseContribuicao],
     ['Base do IR', folha.baseIR],
+    ...(folha.baseIRFerias != null ? [['Base do IR das férias', folha.baseIRFerias]] : []),
     ...(folha.baseIR13 != null ? [['Base do IR do 13º', folha.baseIR13]] : []),
   ];
   dl.replaceChildren(...itens.flatMap(([rotulo, v]) => {

@@ -43,11 +43,11 @@ test('A-I sem titulação, GDIBGE parcial e sem Funpresp', () => {
 test('13º de B-IV com doutorado, 4 meses de função e adiantamento', () => {
   const entrada = { classe: 'B', padrao: 'IV', titulacao: 'doutorado', funcao: 50000, dependentesIR: 1 };
   const adiantamento = calcularAdiantamento13(entrada, tabela);
-  assert.equal(adiantamento, 799175);
+  assert.equal(adiantamento, 824175); // metade de base + função
   const decimo = calcular13(entrada, tabela, parametros, { mesesDeFuncao: 4, adiantamentoPago: adiantamento });
   conferir(decimo, { '13': 1598350, '13-funcao': 16666, '13-pss': 98807, '13-funpresp': 63817, '13-ir': 303321 });
   assert.equal(decimo.baseIR, 1433433);
-  assert.equal(decimo.liquido, 349896);
+  assert.equal(decimo.liquido, 324896);
 });
 
 test('tabela tem os 20 degraus e confere com o PDF nas pontas', () => {
@@ -82,17 +82,18 @@ test('funções: FCE integral, CCE 100% até o nível 4 e 60% a partir do 5', ()
   assert.throws(() => valorFuncao(funcoes, 'fce-18'));
 });
 
-test('1/3 de férias entra no IR do mês, sem PSS nem Funpresp', () => {
+test('1/3 de férias: sem PSS nem Funpresp, IR em separado com desconto simplificado', () => {
   const entrada = {
     classe: 'C', padrao: 'III', titulacao: 'mestrado', funcao: 100000, aliquotaFunpresp: 750,
     sindicalizado: true, dependentesIR: 2, saudeSuplementar: 25000,
     outrosDescontos: [{ descricao: 'Consignado', valor: 30000 }],
   };
   const folha = calcularMensal({ ...entrada, tercoFerias: true }, tabela, parametros);
-  conferir(folha, { ferias: 575340, pss: 98807, funpresp: 58384, sindicato: 16260, ir: 488346 });
-  assert.equal(folha.baseIR, 2106251);
+  conferir(folha, { ferias: 575340, pss: 98807, funpresp: 58384, sindicato: 16260, ir: 330127, 'ir-ferias': 50647 });
+  assert.equal(folha.baseIR, 1530911);
+  assert.equal(folha.baseIRFerias, 514620); // 575.340 − 607,20 (simplificado > 2 dependentes)
   assert.equal(folha.bruto, 2445560);
-  assert.equal(folha.liquido, 1753763);
+  assert.equal(folha.liquido, 1861335);
 });
 
 test('folha com 1ª parcela do 13º: metade da base, sem descontos', () => {
@@ -103,9 +104,10 @@ test('folha com 1ª parcela do 13º: metade da base, sem descontos', () => {
 
 test('folha com 2ª parcela do 13º proporcional (6 meses), com redução da Lei 15.270', () => {
   const folha = calcularFolha({ classe: 'A', padrao: 'I' }, tabela, parametros, { segundaParcela13: true, mesesNoAno: 6 });
-  conferir(folha, { '13': 516667, '13-adiantamento': 258333, '13-pss': 52483, '13-funpresp': 0, '13-ir': 7821 });
-  assert.equal(folha.baseIR13, 464184);
-  assert.equal(folha.liquido, 876157 + 198030);
+  // PSS (524,83) < desconto simplificado (607,20): a base usa o simplificado
+  conferir(folha, { '13': 516667, '13-adiantamento': 258333, '13-pss': 52483, '13-funpresp': 0, '13-ir': 5968 });
+  assert.equal(folha.baseIR13, 455947);
+  assert.equal(folha.liquido, 876157 + 199883);
 });
 
 test('saúde suplementar: soma titular e dependentes pela faixa de renda do titular', () => {
