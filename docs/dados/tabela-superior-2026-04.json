@@ -1,0 +1,270 @@
+{
+  "descricao": "Plano de Carreiras do IBGE - nível superior (Pesquisador, Tecnologista, Analista e antigo PCC de nível superior)",
+  "vigencia": "2026-04-01",
+  "fonte": "https://www.ibge.gov.br/np_download/novoportal/documentos_institucionais/cnu/CNU_TabelasSalarial_NivelSuperior_ABR2026-v2.pdf",
+  "unidade": "centavos de R$",
+  "classes": [
+    {
+      "classe": "A",
+      "padroes": [
+        "I",
+        "II",
+        "III",
+        "IV",
+        "V"
+      ]
+    },
+    {
+      "classe": "B",
+      "padroes": [
+        "I",
+        "II",
+        "III",
+        "IV",
+        "V",
+        "VI"
+      ]
+    },
+    {
+      "classe": "C",
+      "padroes": [
+        "I",
+        "II",
+        "III",
+        "IV",
+        "V",
+        "VI"
+      ]
+    },
+    {
+      "classe": "Especial",
+      "padroes": [
+        "I",
+        "II",
+        "III"
+      ]
+    }
+  ],
+  "degraus": {
+    "Especial-III": {
+      "classe": "Especial",
+      "padrao": "III",
+      "vencimentoBasico": 1485947,
+      "pontoGdibge": 3715,
+      "rt": {
+        "especializacao": 139459,
+        "mestrado": 239991,
+        "doutorado": 557234
+      }
+    },
+    "Especial-II": {
+      "classe": "Especial",
+      "padrao": "II",
+      "vencimentoBasico": 1422181,
+      "pontoGdibge": 3555,
+      "rt": {
+        "especializacao": 133470,
+        "mestrado": 229685,
+        "doutorado": 533304
+      }
+    },
+    "Especial-I": {
+      "classe": "Especial",
+      "padrao": "I",
+      "vencimentoBasico": 1361040,
+      "pontoGdibge": 3403,
+      "rt": {
+        "especializacao": 127738,
+        "mestrado": 219821,
+        "doutorado": 510402
+      }
+    },
+    "C-VI": {
+      "classe": "C",
+      "padrao": "VI",
+      "vencimentoBasico": 1302579,
+      "pontoGdibge": 3257,
+      "rt": {
+        "especializacao": 122253,
+        "mestrado": 210381,
+        "doutorado": 488484
+      }
+    },
+    "C-V": {
+      "classe": "C",
+      "padrao": "V",
+      "vencimentoBasico": 1246653,
+      "pontoGdibge": 3117,
+      "rt": {
+        "especializacao": 117003,
+        "mestrado": 201347,
+        "doutorado": 467506
+      }
+    },
+    "C-IV": {
+      "classe": "C",
+      "padrao": "IV",
+      "vencimentoBasico": 1182696,
+      "pontoGdibge": 2957,
+      "rt": {
+        "especializacao": 111000,
+        "mestrado": 191016,
+        "doutorado": 443519
+      }
+    },
+    "C-III": {
+      "classe": "C",
+      "padrao": "III",
+      "vencimentoBasico": 1151969,
+      "pontoGdibge": 2880,
+      "rt": {
+        "especializacao": 108114,
+        "mestrado": 186051,
+        "doutorado": 431991
+      }
+    },
+    "C-II": {
+      "classe": "C",
+      "padrao": "II",
+      "vencimentoBasico": 1122042,
+      "pontoGdibge": 2805,
+      "rt": {
+        "especializacao": 105304,
+        "mestrado": 181215,
+        "doutorado": 420763
+      }
+    },
+    "C-I": {
+      "classe": "C",
+      "padrao": "I",
+      "vencimentoBasico": 1092888,
+      "pontoGdibge": 2732,
+      "rt": {
+        "especializacao": 102567,
+        "mestrado": 176505,
+        "doutorado": 409826
+      }
+    },
+    "B-VI": {
+      "classe": "B",
+      "padrao": "VI",
+      "vencimentoBasico": 1064480,
+      "pontoGdibge": 2661,
+      "rt": {
+        "especializacao": 99901,
+        "mestrado": 171917,
+        "doutorado": 399174
+      }
+    },
+    "B-V": {
+      "classe": "B",
+      "padrao": "V",
+      "vencimentoBasico": 1009810,
+      "pontoGdibge": 2525,
+      "rt": {
+        "especializacao": 94776,
+        "mestrado": 163096,
+        "doutorado": 378693
+      }
+    },
+    "B-IV": {
+      "classe": "B",
+      "padrao": "IV",
+      "vencimentoBasico": 983600,
+      "pontoGdibge": 2459,
+      "rt": {
+        "especializacao": 92312,
+        "mestrado": 158857,
+        "doutorado": 368850
+      }
+    },
+    "B-III": {
+      "classe": "B",
+      "padrao": "III",
+      "vencimentoBasico": 958042,
+      "pontoGdibge": 2395,
+      "rt": {
+        "especializacao": 89913,
+        "mestrado": 154728,
+        "doutorado": 359262
+      }
+    },
+    "B-II": {
+      "classe": "B",
+      "padrao": "II",
+      "vencimentoBasico": 933115,
+      "pontoGdibge": 2333,
+      "rt": {
+        "especializacao": 87576,
+        "mestrado": 150706,
+        "doutorado": 349925
+      }
+    },
+    "B-I": {
+      "classe": "B",
+      "padrao": "I",
+      "vencimentoBasico": 908897,
+      "pontoGdibge": 2272,
+      "rt": {
+        "especializacao": 85299,
+        "mestrado": 146789,
+        "doutorado": 340829
+      }
+    },
+    "A-V": {
+      "classe": "A",
+      "padrao": "V",
+      "vencimentoBasico": 880555,
+      "pontoGdibge": 2202,
+      "rt": {
+        "especializacao": 82646,
+        "mestrado": 142223,
+        "doutorado": 330227
+      }
+    },
+    "A-IV": {
+      "classe": "A",
+      "padrao": "IV",
+      "vencimentoBasico": 866798,
+      "pontoGdibge": 2167,
+      "rt": {
+        "especializacao": 81350,
+        "mestrado": 139993,
+        "doutorado": 325049
+      }
+    },
+    "A-III": {
+      "classe": "A",
+      "padrao": "III",
+      "vencimentoBasico": 853213,
+      "pontoGdibge": 2133,
+      "rt": {
+        "especializacao": 80075,
+        "mestrado": 137799,
+        "doutorado": 319954
+      }
+    },
+    "A-II": {
+      "classe": "A",
+      "padrao": "II",
+      "vencimentoBasico": 839791,
+      "pontoGdibge": 2100,
+      "rt": {
+        "especializacao": 78819,
+        "mestrado": 135638,
+        "doutorado": 314937
+      }
+    },
+    "A-I": {
+      "classe": "A",
+      "padrao": "I",
+      "vencimentoBasico": 826634,
+      "pontoGdibge": 2067,
+      "rt": {
+        "especializacao": 77584,
+        "mestrado": 133512,
+        "doutorado": 310000
+      }
+    }
+  }
+}

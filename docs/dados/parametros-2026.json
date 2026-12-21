@@ -1,0 +1,35 @@
+{
+  "ano": 2026,
+  "unidade": "centavos de R$; alíquotas em décimos de milésimo (750 = 7,5%)",
+  "auxilioAlimentacao": 119200,
+  "previdencia": {
+    "fonte": "Portaria Interministerial MPS/MF nº 13/2026",
+    "tetoRGPS": 847555,
+    "faixas": [
+      { "ate": 162100, "aliquota": 750 },
+      { "ate": 290284, "aliquota": 900 },
+      { "ate": 435427, "aliquota": 1200 },
+      { "ate": 847555, "aliquota": 1400 }
+    ],
+    "faixasAcimaDoTeto": null
+  },
+  "funpresp": { "aliquotaMaxima": 850 },
+  "sindicato": { "aliquota": 100 },
+  "impostoDeRenda": {
+    "fonte": "Tabela progressiva mensal vigente em 2026 e redução da Lei 15.270/2025",
+    "deducaoPorDependente": 18959,
+    "faixas": [
+      { "ate": 242880, "aliquota": 0, "deduzir": 0 },
+      { "ate": 282665, "aliquota": 750, "deduzir": 18216 },
+      { "ate": 375105, "aliquota": 1500, "deduzir": 39416 },
+      { "ate": 466468, "aliquota": 2250, "deduzir": 67549 },
+      { "ate": null, "aliquota": 2750, "deduzir": 90873 }
+    ],
+    "reducaoLei15270": {
+      "isencaoAte": 500000,
+      "reducaoAte": 735000,
+      "constante": 97862,
+      "fatorPorMilhao": 133145
+    }
+  }
+}

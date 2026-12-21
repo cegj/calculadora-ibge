@@ -1,0 +1,69 @@
+// Casos de servidores fictícios. Os valores esperados foram calculados à parte,
+// a partir da tabela oficial e das regras do PSS e do IRRF de 2026.
+// O motor também foi conferido ao centavo contra contracheques reais (não publicados).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import tabela from '../docs/dados/tabela-superior-2026-04.json' with { type: 'json' };
+import parametros from '../docs/dados/parametros-2026.json' with { type: 'json' };
+import { calcularMensal, calcular13, calcularAdiantamento13, calcularPSS, calcularIR } from '../docs/src/calculo.js';
+
+const valor = (folha, codigo) => folha.rendimentos.concat(folha.descontos).find((l) => l.codigo === codigo)?.valor ?? 0;
+
+function conferir(folha, linhas) {
+  for (const [codigo, v] of Object.entries(linhas)) assert.equal(valor(folha, codigo), v, `linha ${codigo}`);
+}
+
+test('C-III com mestrado, função, dependentes, sindicato e Funpresp 7,5%', () => {
+  const folha = calcularMensal({
+    classe: 'C', padrao: 'III', titulacao: 'mestrado', funcao: 100000, aliquotaFunpresp: 750,
+    sindicalizado: true, dependentesIR: 2, saudeSuplementar: 25000,
+    outrosDescontos: [{ descricao: 'Consignado', valor: 30000 }],
+  }, tabela, parametros);
+  conferir(folha, {
+    vb: 1151969, 'gdibge-inst': 230400, 'gdibge-ind': 57600, rt: 186051, funcao: 100000,
+    pss: 98807, funpresp: 58384, sindicato: 16260, ir: 330127,
+  });
+  assert.equal(folha.baseContribuicao, 1626020);
+  assert.equal(folha.baseIR, 1530911);
+  assert.equal(folha.bruto, 1870220);
+  assert.equal(folha.liquido, 1336642);
+});
+
+test('A-I sem titulação, GDIBGE parcial e sem Funpresp', () => {
+  const folha = calcularMensal({
+    classe: 'A', padrao: 'I', pontosInstitucional: 72, pontosIndividual: 15, aliquotaFunpresp: 0,
+  }, tabela, parametros);
+  conferir(folha, { 'gdibge-inst': 148824, 'gdibge-ind': 31005, rt: 0, pss: 98807, funpresp: 0, ir: 158732 });
+  assert.equal(folha.baseIR, 907656);
+  assert.equal(folha.liquido, 868124);
+});
+
+test('13º de B-IV com doutorado, 4 meses de função e adiantamento', () => {
+  const entrada = { classe: 'B', padrao: 'IV', titulacao: 'doutorado', funcao: 50000, dependentesIR: 1 };
+  const adiantamento = calcularAdiantamento13(entrada, tabela);
+  assert.equal(adiantamento, 799175);
+  const decimo = calcular13(entrada, tabela, parametros, { mesesDeFuncao: 4, adiantamentoPago: adiantamento });
+  conferir(decimo, { '13': 1598350, '13-funcao': 16666, '13-pss': 98807, '13-funpresp': 63817, '13-ir': 303321 });
+  assert.equal(decimo.baseIR, 1433433);
+  assert.equal(decimo.liquido, 349896);
+});
+
+test('tabela tem os 20 degraus e confere com o PDF nas pontas', () => {
+  assert.equal(Object.keys(tabela.degraus).length, 20);
+  assert.equal(tabela.degraus['A-I'].vencimentoBasico, 826634);
+  assert.equal(tabela.degraus['A-I'].rt.doutorado, 310000);
+  assert.equal(tabela.degraus['Especial-III'].pontoGdibge, 3715);
+});
+
+test('PSS trunca cada faixa e para no teto', () => {
+  assert.equal(calcularPSS(162100, parametros.previdencia), 12157);
+  assert.equal(calcularPSS(847555, parametros.previdencia), 98807);
+  assert.equal(calcularPSS(2000000, parametros.previdencia), 98807);
+});
+
+test('IR com a redução da Lei 15.270', () => {
+  assert.equal(calcularIR(450000, 500000, parametros.impostoDeRenda), 0);
+  // R$ 6.000,00 de renda: redução de R$ 179,75
+  const semReducao = calcularIR(600000, 600000, { ...parametros.impostoDeRenda, reducaoLei15270: null });
+  assert.equal(semReducao - calcularIR(600000, 600000, parametros.impostoDeRenda), 17975);
+});

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calculadora IBGE</title>
+  <link rel="stylesheet" href="src/estilo.css">
+  <script type="module" src="src/app.js"></script>
+</head>
+<body>
+  <header class="topo">
+    <h1>Calculadora IBGE</h1>
+    <p>Simulador de remuneração dos servidores do IBGE · nível superior · tabela vigente desde 01/04/2026</p>
+  </header>
+
+  <main>
+    <section class="comparacao" aria-live="polite">
+      <div><span class="rotulo">Líquido 1</span><strong id="liq-1">–</strong></div>
+      <div><span class="rotulo">Líquido 2</span><strong id="liq-2">–</strong></div>
+      <div class="diferenca"><span class="rotulo">Diferença (2 − 1)</span><strong id="dif">–</strong><span id="dif-pct" class="pct"></span></div>
+    </section>
+
+    <div class="simulacoes">
+      <section class="simulacao" data-sim="1"></section>
+      <section class="simulacao" data-sim="2"></section>
+    </div>
+  </main>
+
+  <template id="modelo-simulacao">
+    <div class="cab">
+      <h2>Simulação <span class="num"></span></h2>
+      <button type="button" class="copiar"></button>
+    </div>
+    <form autocomplete="off">
+      <fieldset>
+        <legend>Cargo</legend>
+        <label>Classe e padrão
+          <select name="degrau"></select>
+        </label>
+        <label>Titulação (RT)
+          <select name="titulacao">
+            <option value="nenhuma">Sem titulação</option>
+            <option value="especializacao">Especialização</option>
+            <option value="mestrado">Mestrado</option>
+            <option value="doutorado">Doutorado</option>
+          </select>
+        </label>
+        <div class="duas">
+          <label>GDIBGE institucional
+            <input name="pontosInstitucional" type="number" min="0" max="80" step="1" value="80">
+          </label>
+          <label>GDIBGE individual
+            <input name="pontosIndividual" type="number" min="0" max="20" step="1" value="20">
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Função e outros rendimentos</legend>
+        <div class="duas">
+          <label>Função comissionada (R$)
+            <input name="funcao" inputmode="decimal" placeholder="0,00">
+          </label>
+          <label>Substituição (R$)
+            <input name="substituicao" inputmode="decimal" placeholder="0,00">
+          </label>
+        </div>
+        <div class="duas">
+          <label>Saúde suplementar (R$)
+            <input name="saudeSuplementar" inputmode="decimal" placeholder="0,00">
+          </label>
+          <label class="check"><input name="auxilioAlimentacao" type="checkbox" checked> Auxílio-alimentação</label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Previdência e descontos</legend>
+        <label>Regime
+          <select name="regime">
+            <option value="RPC">RPC: contribuição até o teto + Funpresp</option>
+            <option value="RPPS" disabled>RPPS sem teto (em breve)</option>
+          </select>
+        </label>
+        <div class="duas">
+          <label>Funpresp
+            <select name="aliquotaFunpresp">
+              <option value="0">Não participa</option>
+              <option value="750">7,5%</option>
+              <option value="800">8,0%</option>
+              <option value="850" selected>8,5%</option>
+            </select>
+          </label>
+          <label>Dependentes no IR
+            <input name="dependentesIR" type="number" min="0" max="20" step="1" value="0">
+          </label>
+        </div>
+        <div class="duas">
+          <label>Outros descontos (R$)
+            <input name="outrosDescontos" inputmode="decimal" placeholder="0,00">
+          </label>
+          <label class="check"><input name="sindicalizado" type="checkbox"> Filiado ao sindicato (1%)</label>
+        </div>
+      </fieldset>
+    </form>
+
+    <div class="abas" role="tablist">
+      <button type="button" role="tab" data-aba="resumo" aria-selected="true">Resumo</button>
+      <button type="button" role="tab" data-aba="detalhe" aria-selected="false">Detalhamento</button>
+    </div>
+    <div class="painel" data-painel="resumo">
+      <dl class="resumo"></dl>
+    </div>
+    <div class="painel" data-painel="detalhe" hidden>
+      <table class="detalhe">
+        <thead><tr><th>Discriminação</th><th class="valor">Valor</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="erro" hidden></p>
+  </template>
+
+  <footer>
+    <p>Os valores são estimativas e podem conter erros. Não substituem o contracheque oficial.
+      Nenhum dado sai do seu navegador.</p>
+    <p>Fontes: <a href="https://www.ibge.gov.br/np_download/novoportal/documentos_institucionais/cnu/CNU_TabelasSalarial_NivelSuperior_ABR2026-v2.pdf">tabela salarial do IBGE (abr/2026)</a>,
+      Lei 11.355/2006, tabelas do PSS e do IRRF de 2026 e Lei 15.270/2025.</p>
+  </footer>
+</body>
+</html>

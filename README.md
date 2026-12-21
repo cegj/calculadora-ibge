@@ -1,0 +1,52 @@
+# Calculadora IBGE
+
+Simulador de remuneração dos servidores do IBGE, inspirado no [TAES](https://taes.com.br/).
+
+Estado atual: nível superior (Pesquisador, Tecnologista e Analista), tabela vigente desde 01/04/2026.
+Duas simulações lado a lado, com a diferença de líquido entre elas, resumo e detalhamento de cada folha.
+Tudo roda no navegador; as entradas ficam salvas só no `localStorage`.
+
+## Estrutura
+
+- `docs/dados/tabela-superior-2026-04.json`: vencimento básico, valor do ponto da GDIBGE e RT por classe e padrão ([fonte](https://www.ibge.gov.br/np_download/novoportal/documentos_institucionais/cnu/CNU_TabelasSalarial_NivelSuperior_ABR2026-v2.pdf)).
+- `docs/dados/parametros-2026.json`: teto e faixas do PSS, tabela do IRRF, redução da Lei 15.270/2025, auxílio-alimentação.
+- `docs/`: tudo o que é publicado. `index.html`, `src/app.js` e `src/estilo.css` formam a página.
+- `docs/src/calculo.js`: funções puras, sem dependências, que rodam no navegador e no Node.
+- `test/`: testes com servidores fictícios. O motor também foi conferido ao centavo contra contracheques reais, que não fazem parte do repositório.
+
+Todos os valores são inteiros em centavos. O SIAPE trunca cada cálculo nos centavos, e o motor faz o mesmo.
+Para incluir outro cargo, basta acrescentar um arquivo de tabela em `docs/dados/`.
+
+## Rodar localmente
+
+A página carrega os JSON com `fetch`, então precisa de um servidor (abrir o arquivo direto não funciona):
+
+```
+python3 -m http.server 8000 --directory docs
+```
+
+e abra http://localhost:8000.
+
+## Publicação
+
+O site é publicado pelo **GitHub Pages** a partir da pasta `docs/` da branch `main`, no endereço
+https://calculadoraibge.cegj.com.br (arquivo `docs/CNAME`). Cada push na `main` publica sozinho.
+Só a pasta `docs/` vai para o ar.
+
+Alternativa em servidor próprio: `deploy/nginx.conf` (modelo) e `deploy/atualizar.sh` (atualização por `git pull`).
+
+## Testes
+
+Requer Node 22 ou mais novo.
+
+```
+npm test
+```
+
+## Limitações conhecidas
+
+- PSS acima do teto para quem está no RPPS sem limite (ingresso antes de 2013, sem migração) ainda não está cadastrado.
+- Saúde suplementar é um valor informado pelo usuário.
+- A redução da Lei 15.270 usa o rendimento tributável do mês; só importa para rendas até R$ 7.350,00.
+
+Os valores simulados podem conter erros e não substituem o contracheque oficial.

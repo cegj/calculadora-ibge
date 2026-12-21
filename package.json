@@ -1,0 +1,10 @@
+{
+  "name": "calculadora-ibge",
+  "version": "0.1.0",
+  "description": "Simulador de remuneração dos servidores do IBGE",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test"
+  }
+}
