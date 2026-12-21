@@ -1,0 +1,54 @@
+{
+  "descricao": "Valores unitários de CCE e FCE (Lei 14.204/2021), vigência janeiro de 2026",
+  "vigencia": "2026-01-01",
+  "fonte": "https://www.gov.br/servidor/pt-br/observatorio-de-pessoal-govbr/arquivos-2026/cargo-comissao-98-a-23-cce-fce-fcpe-das-jan26-mtz-1.pdf/@@download/file",
+  "unidade": "centavos de R$",
+  "regras": {
+    "fce": "Servidor efetivo designado para FCE recebe a remuneração do cargo efetivo + valor integral da FCE (art. 15).",
+    "cce": "Servidor efetivo nomeado para CCE pode optar pela remuneração do cargo efetivo + 100% do CCE nos níveis 1 a 4, ou + 60% nos níveis 5 a 18 (art. 14, III e IV)."
+  },
+  "percentualCCEEfetivo": {
+    "ateNivel": 4,
+    "ate": 10000,
+    "acima": 6000
+  },
+  "fce": {
+    "1": 42838,
+    "2": 72398,
+    "3": 129443,
+    "4": 155373,
+    "5": 209909,
+    "6": 246300,
+    "7": 290864,
+    "8": 335601,
+    "9": 349847,
+    "10": 445587,
+    "11": 519387,
+    "12": 651387,
+    "13": 865181,
+    "14": 1043237,
+    "15": 1219647,
+    "16": 1404567,
+    "17": 1676590
+  },
+  "cce": {
+    "1": 42838,
+    "2": 72398,
+    "3": 129443,
+    "4": 155373,
+    "5": 349847,
+    "6": 410499,
+    "7": 484772,
+    "8": 559236,
+    "9": 580378,
+    "10": 742644,
+    "11": 865666,
+    "12": 1085645,
+    "13": 1441969,
+    "14": 1738727,
+    "15": 2032748,
+    "16": 2340945,
+    "17": 2794317,
+    "18": 3191927
+  }
+}

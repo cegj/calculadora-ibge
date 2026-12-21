@@ -1,4 +1,4 @@
-import { calcularMensal, comparar, formatarReais } from './calculo.js';
+import { calcularMensal, comparar, formatarReais, valorFuncao, nomeFuncao } from './calculo.js';
 
 const CHAVE = 'calculadora-ibge:v1';
 const CAMPOS_REAIS = ['funcao', 'substituicao', 'saudeSuplementar', 'outrosDescontos'];
@@ -24,8 +24,11 @@ function listaDegraus(tabela) {
   return tabela.classes.flatMap(({ classe, padroes }) => padroes.map((p) => `${classe}-${p}`));
 }
 
-function lerFormulario(form) {
+function lerFormulario(form, funcoes) {
   const f = form.elements;
+  const escolha = f.funcaoEscolha.value;
+  const livre = escolha === 'outro';
+  form.querySelector('.funcao-livre').hidden = !livre;
   const [classe, padrao] = f.degrau.value.split('-');
   const outros = lerReais(f.outrosDescontos.value);
   return {
@@ -34,7 +37,9 @@ function lerFormulario(form) {
     titulacao: f.titulacao.value,
     pontosInstitucional: Math.min(80, Math.max(0, Number(f.pontosInstitucional.value) || 0)),
     pontosIndividual: Math.min(20, Math.max(0, Number(f.pontosIndividual.value) || 0)),
-    funcao: lerReais(f.funcao.value),
+    funcaoEscolha: escolha,
+    funcao: livre ? lerReais(f.funcao.value) : valorFuncao(funcoes, escolha),
+    descricaoFuncao: livre ? 'Função comissionada' : `Função comissionada (${nomeFuncao(escolha)})`,
     substituicao: lerReais(f.substituicao.value),
     saudeSuplementar: lerReais(f.saudeSuplementar.value),
     auxilioAlimentacao: f.auxilioAlimentacao.checked,
@@ -52,7 +57,9 @@ function preencherFormulario(form, e) {
   f.titulacao.value = e.titulacao;
   f.pontosInstitucional.value = e.pontosInstitucional;
   f.pontosIndividual.value = e.pontosIndividual;
-  f.funcao.value = escreverReais(e.funcao);
+  f.funcaoEscolha.value = e.funcaoEscolha ?? (e.funcao ? 'outro' : '');
+  f.funcao.value = f.funcaoEscolha.value === 'outro' ? escreverReais(e.funcao) : '';
+  form.querySelector('.funcao-livre').hidden = f.funcaoEscolha.value !== 'outro';
   f.substituicao.value = escreverReais(e.substituicao);
   f.saudeSuplementar.value = escreverReais(e.saudeSuplementar);
   f.auxilioAlimentacao.checked = e.auxilioAlimentacao;
@@ -103,10 +110,33 @@ function mostrarFolha(secao, folha) {
   );
 }
 
+function montarFuncoes(select, funcoes) {
+  const opcao = (valor, texto) => {
+    const o = document.createElement('option');
+    o.value = valor;
+    o.textContent = texto;
+    return o;
+  };
+  select.append(opcao('', 'Nenhuma'));
+  for (const [tipo, rotulo] of [['fce', 'FCE (função comissionada executiva)'], ['cce', 'CCE (cargo comissionado executivo)']]) {
+    const grupo = document.createElement('optgroup');
+    grupo.label = rotulo;
+    const niveis = Object.keys(funcoes[tipo]).map(Number).sort((a, b) => a - b);
+    for (const n of niveis) {
+      const chave = `${tipo}-${n}`;
+      const cheio = funcoes[tipo][String(n)];
+      const extra = tipo === 'cce' && n > funcoes.percentualCCEEfetivo.ateNivel ? ` (60% de ${formatarReais(cheio)})` : '';
+      grupo.append(opcao(chave, `${nomeFuncao(chave)}: ${formatarReais(valorFuncao(funcoes, chave))}${extra}`));
+    }
+    select.append(grupo);
+  }
+  select.append(opcao('outro', 'Outro valor…'));
+}
+
 function padraoInicial(degraus) {
   const base = {
     classe: 'A', padrao: 'I', titulacao: 'nenhuma', pontosInstitucional: 80, pontosIndividual: 20,
-    funcao: 0, substituicao: 0, saudeSuplementar: 0, auxilioAlimentacao: true, regime: 'RPC',
+    funcaoEscolha: '', funcao: 0, substituicao: 0, saudeSuplementar: 0, auxilioAlimentacao: true, regime: 'RPC',
     aliquotaFunpresp: 850, dependentesIR: 0, sindicalizado: false, outrosDescontos: [],
   };
   const [classe, padrao] = degraus[1].split('-');
@@ -114,9 +144,10 @@ function padraoInicial(degraus) {
 }
 
 async function iniciar() {
-  const [tabela, parametros] = await Promise.all([
+  const [tabela, parametros, funcoes] = await Promise.all([
     carregar('dados/tabela-superior-2026-04.json'),
     carregar('dados/parametros-2026.json'),
+    carregar('dados/funcoes-2026-01.json'),
   ]);
   const degraus = listaDegraus(tabela);
   let salvos;
@@ -128,7 +159,7 @@ async function iniciar() {
   const folhas = [null, null];
 
   const recalcular = () => {
-    const entradas = secoes.map((s) => lerFormulario(s.querySelector('form')));
+    const entradas = secoes.map((s) => lerFormulario(s.querySelector('form'), funcoes));
     secoes.forEach((secao, i) => {
       const erro = secao.querySelector('.erro');
       try {
@@ -166,7 +197,7 @@ async function iniciar() {
     const botao = secao.querySelector('.copiar');
     botao.textContent = `Copiar da simulação ${outro}`;
     botao.addEventListener('click', () => {
-      const origem = lerFormulario(secoes[outro - 1].querySelector('form'));
+      const origem = lerFormulario(secoes[outro - 1].querySelector('form'), funcoes);
       preencherFormulario(secao.querySelector('form'), origem);
       recalcular();
     });
@@ -179,6 +210,8 @@ async function iniciar() {
       opt.textContent = `${d.classe} ${d.padrao}`;
       select.append(opt);
     }
+
+    montarFuncoes(secao.querySelector('select[name=funcaoEscolha]'), funcoes);
 
     const form = secao.querySelector('form');
     preencherFormulario(form, iniciais[i]);

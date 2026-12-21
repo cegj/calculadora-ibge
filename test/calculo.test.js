@@ -5,7 +5,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import tabela from '../docs/dados/tabela-superior-2026-04.json' with { type: 'json' };
 import parametros from '../docs/dados/parametros-2026.json' with { type: 'json' };
-import { calcularMensal, calcular13, calcularAdiantamento13, calcularPSS, calcularIR } from '../docs/src/calculo.js';
+import funcoes from '../docs/dados/funcoes-2026-01.json' with { type: 'json' };
+import { calcularMensal, calcular13, calcularAdiantamento13, calcularPSS, calcularIR, valorFuncao } from '../docs/src/calculo.js';
 
 const valor = (folha, codigo) => folha.rendimentos.concat(folha.descontos).find((l) => l.codigo === codigo)?.valor ?? 0;
 
@@ -66,4 +67,16 @@ test('IR com a redução da Lei 15.270', () => {
   // R$ 6.000,00 de renda: redução de R$ 179,75
   const semReducao = calcularIR(600000, 600000, { ...parametros.impostoDeRenda, reducaoLei15270: null });
   assert.equal(semReducao - calcularIR(600000, 600000, parametros.impostoDeRenda), 17975);
+});
+
+test('funções: FCE integral, CCE 100% até o nível 4 e 60% a partir do 5', () => {
+  assert.equal(valorFuncao(funcoes, ''), 0);
+  assert.equal(valorFuncao(funcoes, 'fce-2'), 72398);
+  assert.equal(valorFuncao(funcoes, 'fce-17'), 1676590);
+  assert.equal(valorFuncao(funcoes, 'cce-4'), 155373);
+  assert.equal(valorFuncao(funcoes, 'cce-5'), 209908); // 60% de 3.498,47, truncado
+  assert.equal(valorFuncao(funcoes, 'cce-18'), 1915156);
+  assert.equal(Object.keys(funcoes.fce).length, 17);
+  assert.equal(Object.keys(funcoes.cce).length, 18);
+  assert.throws(() => valorFuncao(funcoes, 'fce-18'));
 });

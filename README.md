@@ -9,6 +9,7 @@ Tudo roda no navegador; as entradas ficam salvas só no `localStorage`.
 ## Estrutura
 
 - `docs/dados/tabela-superior-2026-04.json`: vencimento básico, valor do ponto da GDIBGE e RT por classe e padrão ([fonte](https://www.ibge.gov.br/np_download/novoportal/documentos_institucionais/cnu/CNU_TabelasSalarial_NivelSuperior_ABR2026-v2.pdf)).
+- `docs/dados/funcoes-2026-01.json`: valores de FCE e CCE ([fonte](https://www.gov.br/servidor/pt-br/observatorio-de-pessoal-govbr/arquivos-2026/cargo-comissao-98-a-23-cce-fce-fcpe-das-jan26-mtz-1.pdf/@@download/file)). FCE entra integral; CCE para servidor efetivo entra com 100% até o nível 4 e 60% do 5 ao 18 (Lei 14.204/2021, arts. 14 e 15).
 - `docs/dados/parametros-2026.json`: teto e faixas do PSS, tabela do IRRF, redução da Lei 15.270/2025, auxílio-alimentação.
 - `docs/`: tudo o que é publicado. `index.html`, `src/app.js` e `src/estilo.css` formam a página.
 - `docs/src/calculo.js`: funções puras, sem dependências, que rodam no navegador e no Node.

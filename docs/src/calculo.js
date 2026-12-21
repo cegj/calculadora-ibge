@@ -62,6 +62,7 @@ const PADRAO = {
   pontosIndividual: 20,
   titulacao: 'nenhuma', // nenhuma | especializacao | mestrado | doutorado
   funcao: 0,
+  descricaoFuncao: 'Função comissionada',
   substituicao: 0,
   regime: 'RPC', // RPC (com teto + Funpresp) | RPPS (sem teto)
   aliquotaFunpresp: 850,
@@ -73,6 +74,28 @@ const PADRAO = {
   outrosRendimentos: [], // { descricao, valor, tributavel }
   outrosDescontos: [], // { descricao, valor }
 };
+
+/**
+ * Valor mensal da função para um servidor efetivo.
+ * escolha: 'fce-2', 'cce-7' etc. FCE: valor integral. CCE: 100% até o nível 4, 60% do 5 ao 18
+ * (Lei 14.204/2021, arts. 14 e 15).
+ */
+export function valorFuncao(funcoes, escolha) {
+  if (!escolha) return 0;
+  const [tipo, nivelTxt] = escolha.split('-');
+  const nivel = Number(nivelTxt);
+  const valor = funcoes[tipo]?.[String(nivel)];
+  if (valor === undefined) throw new Error(`Função inexistente: ${escolha}`);
+  if (tipo === 'fce') return valor;
+  const p = funcoes.percentualCCEEfetivo;
+  return aplicarAliquota(valor, nivel <= p.ateNivel ? p.ate : p.acima);
+}
+
+export function nomeFuncao(escolha) {
+  if (!escolha) return '';
+  const [tipo, nivel] = escolha.split('-');
+  return `${tipo.toUpperCase()} nível ${String(nivel).padStart(2, '0')}`;
+}
 
 /** Base de contribuição: vencimento básico + GDIBGE + RT. */
 export function parcelasFixas(e, tabela) {
@@ -118,7 +141,7 @@ export function calcularMensal(entrada, tabela, parametros) {
     linha('gdibge-inst', `GDIBGE institucional (${e.pontosInstitucional} pts)`, f.gdibgeInstitucional),
     linha('gdibge-ind', `GDIBGE individual (${e.pontosIndividual} pts)`, f.gdibgeIndividual),
     linha('rt', 'Retribuição por Titulação', f.rt),
-    linha('funcao', 'Função comissionada', e.funcao),
+    linha('funcao', e.descricaoFuncao, e.funcao),
     linha('substituicao', 'Substituição', e.substituicao),
     linha('alimentacao', 'Auxílio-alimentação', e.auxilioAlimentacao ? p.auxilioAlimentacao : 0),
     linha('saude', 'Saúde suplementar (per capita)', e.saudeSuplementar),

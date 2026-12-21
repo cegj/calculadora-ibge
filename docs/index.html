@@ -57,8 +57,11 @@
 
       <fieldset>
         <legend>Função e outros rendimentos</legend>
+        <label>Função comissionada
+          <select name="funcaoEscolha"></select>
+        </label>
         <div class="duas">
-          <label>Função comissionada (R$)
+          <label class="funcao-livre" hidden>Valor da função (R$)
             <input name="funcao" inputmode="decimal" placeholder="0,00">
           </label>
           <label>Substituição (R$)
@@ -123,6 +126,7 @@
     <p>Os valores são estimativas e podem conter erros. Não substituem o contracheque oficial.
       Nenhum dado sai do seu navegador.</p>
     <p>Fontes: <a href="https://www.ibge.gov.br/np_download/novoportal/documentos_institucionais/cnu/CNU_TabelasSalarial_NivelSuperior_ABR2026-v2.pdf">tabela salarial do IBGE (abr/2026)</a>,
+      <a href="https://www.gov.br/servidor/pt-br/observatorio-de-pessoal-govbr/arquivos-2026/cargo-comissao-98-a-23-cce-fce-fcpe-das-jan26-mtz-1.pdf/@@download/file">valores de CCE e FCE (jan/2026)</a>,
       Lei 11.355/2006, tabelas do PSS e do IRRF de 2026 e Lei 15.270/2025.</p>
   </footer>
 </body>
