@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import tabela from '../docs/dados/tabela-superior-2026-04.json' with { type: 'json' };
 import parametros from '../docs/dados/parametros-2026.json' with { type: 'json' };
 import funcoes from '../docs/dados/funcoes-2026-01.json' with { type: 'json' };
-import { calcularMensal, calcular13, calcularAdiantamento13, calcularPSS, calcularIR, valorFuncao } from '../docs/src/calculo.js';
+import { calcularMensal, calcular13, calcularAdiantamento13, calcularFolha, calcularPSS, calcularIR, valorFuncao } from '../docs/src/calculo.js';
 
 const valor = (folha, codigo) => folha.rendimentos.concat(folha.descontos).find((l) => l.codigo === codigo)?.valor ?? 0;
 
@@ -79,4 +79,30 @@ test('funções: FCE integral, CCE 100% até o nível 4 e 60% a partir do 5', ()
   assert.equal(Object.keys(funcoes.fce).length, 17);
   assert.equal(Object.keys(funcoes.cce).length, 18);
   assert.throws(() => valorFuncao(funcoes, 'fce-18'));
+});
+
+test('1/3 de férias entra no IR do mês, sem PSS nem Funpresp', () => {
+  const entrada = {
+    classe: 'C', padrao: 'III', titulacao: 'mestrado', funcao: 100000, aliquotaFunpresp: 750,
+    sindicalizado: true, dependentesIR: 2, saudeSuplementar: 25000,
+    outrosDescontos: [{ descricao: 'Consignado', valor: 30000 }],
+  };
+  const folha = calcularMensal({ ...entrada, tercoFerias: true }, tabela, parametros);
+  conferir(folha, { ferias: 575340, pss: 98807, funpresp: 58384, sindicato: 16260, ir: 488346 });
+  assert.equal(folha.baseIR, 2106251);
+  assert.equal(folha.bruto, 2445560);
+  assert.equal(folha.liquido, 1753763);
+});
+
+test('folha com 1ª parcela do 13º: metade da base, sem descontos', () => {
+  const folha = calcularFolha({ classe: 'A', padrao: 'I' }, tabela, parametros, { primeiraParcela13: true });
+  conferir(folha, { '13-1': 516667, ir: 161779 });
+  assert.equal(folha.liquido, 876157 + 516667);
+});
+
+test('folha com 2ª parcela do 13º proporcional (6 meses), com redução da Lei 15.270', () => {
+  const folha = calcularFolha({ classe: 'A', padrao: 'I' }, tabela, parametros, { segundaParcela13: true, mesesNoAno: 6 });
+  conferir(folha, { '13': 516667, '13-adiantamento': 258333, '13-pss': 52483, '13-funpresp': 0, '13-ir': 7821 });
+  assert.equal(folha.baseIR13, 464184);
+  assert.equal(folha.liquido, 876157 + 198030);
 });

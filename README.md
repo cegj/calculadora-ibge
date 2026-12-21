@@ -4,6 +4,7 @@ Simulador de remuneração dos servidores do IBGE, inspirado no [TAES](https://t
 
 Estado atual: nível superior (Pesquisador, Tecnologista e Analista), tabela vigente desde 01/04/2026.
 Duas simulações lado a lado, com a diferença de líquido entre elas, resumo e detalhamento de cada folha.
+Cada simulação pode incluir o adicional de 1/3 de férias e a 1ª ou a 2ª parcela do 13º.
 Tudo roda no navegador; as entradas ficam salvas só no `localStorage`.
 
 ## Estrutura
@@ -44,10 +45,17 @@ Requer Node 22 ou mais novo.
 npm test
 ```
 
+## Regras de férias e 13º
+
+- **1/3 de férias:** um terço de VB + GDIBGE + RT + função. Não tem PSS nem Funpresp; soma-se aos rendimentos do mês na base do IR.
+- **1ª parcela do 13º:** metade da base de contribuição (proporcional aos meses trabalhados), sem descontos.
+- **2ª parcela do 13º:** 13º integral (base proporcional + função proporcional aos meses com função) menos a 1ª parcela. PSS, Funpresp e IR são calculados sobre o valor integral, em separado da folha do mês.
+
 ## Limitações conhecidas
 
 - PSS acima do teto para quem está no RPPS sem limite (ingresso antes de 2013, sem migração) ainda não está cadastrado.
 - Saúde suplementar é um valor informado pelo usuário.
+- O IR do 1/3 de férias é calculado junto com o mês; ainda não foi conferido com um contracheque real de férias.
 - A redução da Lei 15.270 usa o rendimento tributável do mês; só importa para rendas até R$ 7.350,00.
 
 Os valores simulados podem conter erros e não substituem o contracheque oficial.

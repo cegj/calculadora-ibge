@@ -71,6 +71,7 @@ const PADRAO = {
   auxilioAlimentacao: true,
   saudeSuplementar: 0,
   faltas: 0, // desconto que reduz a base do IR
+  tercoFerias: false, // paga o adicional de 1/3 de férias neste mês
   outrosRendimentos: [], // { descricao, valor, tributavel }
   outrosDescontos: [], // { descricao, valor }
 };
@@ -136,6 +137,8 @@ export function calcularMensal(entrada, tabela, parametros) {
   const baseContribuicao = f.vencimentoBasico + f.gdibgeInstitucional + f.gdibgeIndividual + f.rt;
 
   const outrosTrib = e.outrosRendimentos.filter((r) => r.tributavel).reduce((s, r) => s + r.valor, 0);
+  // 1/3 de férias: sobre a remuneração do mês, com a função (Lei 8.112, art. 76). Sem PSS; com IR junto ao mês.
+  const terco = e.tercoFerias ? Math.floor((baseContribuicao + e.funcao) / 3) : 0;
   const rendimentos = [
     linha('vb', 'Vencimento básico', f.vencimentoBasico),
     linha('gdibge-inst', `GDIBGE institucional (${e.pontosInstitucional} pts)`, f.gdibgeInstitucional),
@@ -143,6 +146,7 @@ export function calcularMensal(entrada, tabela, parametros) {
     linha('rt', 'Retribuição por Titulação', f.rt),
     linha('funcao', e.descricaoFuncao, e.funcao),
     linha('substituicao', 'Substituição', e.substituicao),
+    linha('ferias', 'Adicional de 1/3 de férias', terco),
     linha('alimentacao', 'Auxílio-alimentação', e.auxilioAlimentacao ? p.auxilioAlimentacao : 0),
     linha('saude', 'Saúde suplementar (per capita)', e.saudeSuplementar),
     ...e.outrosRendimentos.map((r, i) => linha(`outro-rend-${i}`, r.descricao, r.valor)),
@@ -152,7 +156,7 @@ export function calcularMensal(entrada, tabela, parametros) {
   const funpresp = e.regime === 'RPC' ? calcularFunpresp(baseContribuicao, p.previdencia.tetoRGPS, e.aliquotaFunpresp) : 0;
   const sindicato = e.sindicalizado ? aplicarAliquota(baseContribuicao, p.sindicato.aliquota) : 0;
 
-  const rendimentoTributavel = baseContribuicao + e.funcao + e.substituicao + outrosTrib - e.faltas;
+  const rendimentoTributavel = baseContribuicao + e.funcao + e.substituicao + terco + outrosTrib - e.faltas;
   const baseIR = rendimentoTributavel - pss - funpresp - e.dependentesIR * p.impostoDeRenda.deducaoPorDependente;
   const ir = calcularIR(baseIR, rendimentoTributavel, p.impostoDeRenda);
 
@@ -201,11 +205,40 @@ export function calcular13(entrada, tabela, parametros, opcoes = {}) {
   return totalizar(rendimentos, descontos, base, baseIR);
 }
 
-/** Adiantamento de 50% do 13º (pago normalmente no mês de férias ou em junho), sem descontos. */
-export function calcularAdiantamento13(entrada, tabela) {
+/** 1ª parcela do 13º: metade da base de contribuição proporcional aos meses do ano, sem descontos. */
+export function calcularAdiantamento13(entrada, tabela, opcoes = {}) {
   const e = { ...PADRAO, ...entrada };
+  const { mesesNoAno = 12 } = opcoes;
   const f = parcelasFixas(e, tabela);
-  return Math.floor((f.vencimentoBasico + f.gdibgeInstitucional + f.gdibgeIndividual + f.rt) / 2);
+  const base = f.vencimentoBasico + f.gdibgeInstitucional + f.gdibgeIndividual + f.rt;
+  return Math.floor(Math.floor((base * mesesNoAno) / 12) / 2);
+}
+
+/**
+ * Folha de um mês com os extras opcionais:
+ * - entrada.tercoFerias: adicional de 1/3 de férias (dentro da folha normal);
+ * - opcoes.primeiraParcela13: adiantamento de 50% do 13º, sem descontos;
+ * - opcoes.segundaParcela13: 13º integral menos a 1ª parcela, com PSS, Funpresp e IR do valor integral,
+ *   calculados em separado da folha normal.
+ * opcoes.mesesNoAno, opcoes.mesesDeFuncao e opcoes.adiantamentoPago seguem calcular13.
+ */
+export function calcularFolha(entrada, tabela, parametros, opcoes = {}) {
+  const { primeiraParcela13 = false, segundaParcela13 = false, mesesNoAno = 12, mesesDeFuncao = 0 } = opcoes;
+  const mensal = calcularMensal(entrada, tabela, parametros);
+  const rendimentos = [...mensal.rendimentos];
+  const descontos = [...mensal.descontos];
+  let baseIR13 = null;
+  if (primeiraParcela13) {
+    rendimentos.push(linha('13-1', '1ª parcela da gratificação natalina', calcularAdiantamento13(entrada, tabela, { mesesNoAno })));
+  }
+  if (segundaParcela13) {
+    const adiantamentoPago = opcoes.adiantamentoPago ?? calcularAdiantamento13(entrada, tabela, { mesesNoAno });
+    const decimo = calcular13(entrada, tabela, parametros, { mesesNoAno, mesesDeFuncao, adiantamentoPago });
+    rendimentos.push(...decimo.rendimentos);
+    descontos.push(...decimo.descontos);
+    baseIR13 = decimo.baseIR;
+  }
+  return { ...totalizar(rendimentos, descontos, mensal.baseContribuicao, mensal.baseIR), baseIR13 };
 }
 
 /** Diferença entre duas simulações (b − a). */

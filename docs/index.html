@@ -77,6 +77,24 @@
       </fieldset>
 
       <fieldset>
+        <legend>Pagamentos extras neste mês</legend>
+        <label class="check"><input name="tercoFerias" type="checkbox"> Adicional de 1/3 de férias</label>
+        <label class="check"><input name="primeiraParcela13" type="checkbox"> 1ª parcela do 13º (adiantamento, sem descontos)</label>
+        <label class="check"><input name="segundaParcela13" type="checkbox"> 2ª parcela do 13º (com os descontos do valor integral)</label>
+        <div class="duas opcoes-13" hidden>
+          <label>Meses trabalhados no ano
+            <input name="mesesNoAno" type="number" min="1" max="12" step="1" value="12">
+          </label>
+          <label class="so-segunda">Meses com função no ano
+            <input name="mesesDeFuncao" type="number" min="0" max="12" step="1" value="12">
+          </label>
+        </div>
+        <label class="so-segunda" hidden>1ª parcela já recebida (R$)
+          <input name="adiantamentoPago" inputmode="decimal" placeholder="automático: metade do 13º">
+        </label>
+      </fieldset>
+
+      <fieldset>
         <legend>Previdência e descontos</legend>
         <label>Regime
           <select name="regime">

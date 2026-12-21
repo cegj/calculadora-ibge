@@ -1,7 +1,7 @@
-import { calcularMensal, comparar, formatarReais, valorFuncao, nomeFuncao } from './calculo.js';
+import { calcularFolha, comparar, formatarReais, valorFuncao, nomeFuncao } from './calculo.js';
 
 const CHAVE = 'calculadora-ibge:v1';
-const CAMPOS_REAIS = ['funcao', 'substituicao', 'saudeSuplementar', 'outrosDescontos'];
+const CAMPOS_REAIS = ['funcao', 'substituicao', 'saudeSuplementar', 'outrosDescontos', 'adiantamentoPago'];
 
 /** "1.234,56" → 123456 centavos. Vazio ou inválido → 0. */
 export function lerReais(texto) {
@@ -29,6 +29,10 @@ function lerFormulario(form, funcoes) {
   const escolha = f.funcaoEscolha.value;
   const livre = escolha === 'outro';
   form.querySelector('.funcao-livre').hidden = !livre;
+  const tem13 = f.primeiraParcela13.checked || f.segundaParcela13.checked;
+  form.querySelector('.opcoes-13').hidden = !tem13;
+  form.querySelectorAll('.so-segunda').forEach((el) => { el.hidden = !f.segundaParcela13.checked; });
+  const limitar = (v, min, max, padrao) => Math.min(max, Math.max(min, Number.isFinite(Number(v)) && v !== '' ? Number(v) : padrao));
   const [classe, padrao] = f.degrau.value.split('-');
   const outros = lerReais(f.outrosDescontos.value);
   return {
@@ -48,6 +52,12 @@ function lerFormulario(form, funcoes) {
     dependentesIR: Math.max(0, Number(f.dependentesIR.value) || 0),
     sindicalizado: f.sindicalizado.checked,
     outrosDescontos: outros ? [{ descricao: 'Outros descontos', valor: outros }] : [],
+    tercoFerias: f.tercoFerias.checked,
+    primeiraParcela13: f.primeiraParcela13.checked,
+    segundaParcela13: f.segundaParcela13.checked,
+    mesesNoAno: limitar(f.mesesNoAno.value, 1, 12, 12),
+    mesesDeFuncao: limitar(f.mesesDeFuncao.value, 0, 12, 12),
+    adiantamentoPago: f.adiantamentoPago.value.trim() ? lerReais(f.adiantamentoPago.value) : null,
   };
 }
 
@@ -68,6 +78,14 @@ function preencherFormulario(form, e) {
   f.dependentesIR.value = e.dependentesIR;
   f.sindicalizado.checked = e.sindicalizado;
   f.outrosDescontos.value = escreverReais(e.outrosDescontos?.[0]?.valor ?? 0);
+  f.tercoFerias.checked = !!e.tercoFerias;
+  f.primeiraParcela13.checked = !!e.primeiraParcela13;
+  f.segundaParcela13.checked = !!e.segundaParcela13;
+  f.mesesNoAno.value = e.mesesNoAno ?? 12;
+  f.mesesDeFuncao.value = e.mesesDeFuncao ?? 12;
+  f.adiantamentoPago.value = e.adiantamentoPago != null ? escreverReais(e.adiantamentoPago) : '';
+  form.querySelector('.opcoes-13').hidden = !(e.primeiraParcela13 || e.segundaParcela13);
+  form.querySelectorAll('.so-segunda').forEach((el) => { el.hidden = !e.segundaParcela13; });
 }
 
 function linhaTabela(descricao, valor, classe = '') {
@@ -90,6 +108,7 @@ function mostrarFolha(secao, folha) {
     ['Líquido', folha.liquido],
     ['Base de contribuição', folha.baseContribuicao],
     ['Base do IR', folha.baseIR],
+    ...(folha.baseIR13 != null ? [['Base do IR do 13º', folha.baseIR13]] : []),
   ];
   dl.replaceChildren(...itens.flatMap(([rotulo, v]) => {
     const dt = document.createElement('dt');
@@ -163,7 +182,14 @@ async function iniciar() {
     secoes.forEach((secao, i) => {
       const erro = secao.querySelector('.erro');
       try {
-        folhas[i] = calcularMensal(entradas[i], tabela, parametros);
+        const e = entradas[i];
+        folhas[i] = calcularFolha(e, tabela, parametros, {
+          primeiraParcela13: e.primeiraParcela13,
+          segundaParcela13: e.segundaParcela13,
+          mesesNoAno: e.mesesNoAno,
+          mesesDeFuncao: e.funcao ? e.mesesDeFuncao : 0,
+          ...(e.adiantamentoPago != null ? { adiantamentoPago: e.adiantamentoPago } : {}),
+        });
         mostrarFolha(secao, folhas[i]);
         erro.hidden = true;
       } catch (ex) {
