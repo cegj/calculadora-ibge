@@ -11,6 +11,7 @@ Tudo roda no navegador; as entradas ficam salvas só no `localStorage`.
 
 - `docs/dados/tabela-superior-2026-04.json`: vencimento básico, valor do ponto da GDIBGE e RT por classe e padrão ([fonte](https://www.ibge.gov.br/np_download/novoportal/documentos_institucionais/cnu/CNU_TabelasSalarial_NivelSuperior_ABR2026-v2.pdf)).
 - `docs/dados/funcoes-2026-01.json`: valores de FCE e CCE ([fonte](https://www.gov.br/servidor/pt-br/observatorio-de-pessoal-govbr/arquivos-2026/cargo-comissao-98-a-23-cce-fce-fcpe-das-jan26-mtz-1.pdf/@@download/file)). FCE entra integral; CCE para servidor efetivo entra com 100% até o nível 4 e 60% do 5 ao 18 (Lei 14.204/2021, arts. 14 e 15).
+- `docs/dados/saude-suplementar-2026-04.json`: per capita da saúde suplementar por faixa de renda e faixa etária ([Portaria MGI 2.778/2026](https://www.in.gov.br/en/web/dou/-/portaria-mgi-n-2.778-de-2-de-abril-de-2026-697395044)).
 - `docs/dados/parametros-2026.json`: teto e faixas do PSS, tabela do IRRF, redução da Lei 15.270/2025, auxílio-alimentação.
 - `docs/`: tudo o que é publicado. `index.html`, `src/app.js` e `src/estilo.css` formam a página.
 - `docs/src/calculo.js`: funções puras, sem dependências, que rodam no navegador e no Node.
@@ -54,7 +55,7 @@ npm test
 ## Limitações conhecidas
 
 - PSS acima do teto para quem está no RPPS sem limite (ingresso antes de 2013, sem migração) ainda não está cadastrado.
-- Saúde suplementar é um valor informado pelo usuário.
+- Saúde suplementar: a faixa de renda usa VB + GDIBGE + RT + função do titular. O valor real é limitado ao custo do plano, que o simulador não conhece.
 - O IR do 1/3 de férias é calculado junto com o mês; ainda não foi conferido com um contracheque real de férias.
 - A redução da Lei 15.270 usa o rendimento tributável do mês; só importa para rendas até R$ 7.350,00.
 

@@ -6,7 +6,8 @@ import assert from 'node:assert/strict';
 import tabela from '../docs/dados/tabela-superior-2026-04.json' with { type: 'json' };
 import parametros from '../docs/dados/parametros-2026.json' with { type: 'json' };
 import funcoes from '../docs/dados/funcoes-2026-01.json' with { type: 'json' };
-import { calcularMensal, calcular13, calcularAdiantamento13, calcularFolha, calcularPSS, calcularIR, valorFuncao } from '../docs/src/calculo.js';
+import saude from '../docs/dados/saude-suplementar-2026-04.json' with { type: 'json' };
+import { calcularMensal, calcular13, calcularAdiantamento13, calcularFolha, calcularPSS, calcularIR, valorFuncao, calcularSaude } from '../docs/src/calculo.js';
 
 const valor = (folha, codigo) => folha.rendimentos.concat(folha.descontos).find((l) => l.codigo === codigo)?.valor ?? 0;
 
@@ -105,4 +106,15 @@ test('folha com 2ª parcela do 13º proporcional (6 meses), com redução da Lei
   conferir(folha, { '13': 516667, '13-adiantamento': 258333, '13-pss': 52483, '13-funpresp': 0, '13-ir': 7821 });
   assert.equal(folha.baseIR13, 464184);
   assert.equal(folha.liquido, 876157 + 198030);
+});
+
+test('saúde suplementar: soma titular e dependentes pela faixa de renda do titular', () => {
+  // renda de R$ 9.500,00; titular de 40 anos; dependentes de 5, 19 e 60 anos
+  assert.equal(calcularSaude(saude, 950000, [40, 5, 19, 60]), 19733 + 16072 + 16296 + 23892);
+  assert.equal(calcularSaude(saude, 300099, [18]), 28732); // limite da 1ª faixa de renda e da 1ª faixa etária
+  assert.equal(calcularSaude(saude, 300100, [19]), 23473);
+  assert.equal(calcularSaude(saude, 2500000, [59]), 18271);
+  assert.equal(calcularSaude(saude, 950000, []), 0);
+  assert.equal(saude.valores.length, 8);
+  assert.ok(saude.valores.every((l) => l.length === 10));
 });

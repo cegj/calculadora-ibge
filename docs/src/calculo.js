@@ -98,6 +98,19 @@ export function nomeFuncao(escolha) {
   return `${tipo.toUpperCase()} nível ${String(nivel).padStart(2, '0')}`;
 }
 
+/**
+ * Per capita da saúde suplementar: soma do valor do titular e de cada dependente,
+ * pela faixa de renda do titular e pela idade de cada um (Portaria MGI 2.778/2026).
+ * renda: remuneração do titular em centavos. idades: [idade do titular, ...idades dos dependentes].
+ */
+export function calcularSaude(tabelaSaude, renda, idades) {
+  const indice = (limites, v) => limites.findIndex((lim) => lim === null || v <= lim);
+  const linhaRenda = tabelaSaude.valores[indice(tabelaSaude.faixasRenda, renda)];
+  return idades
+    .filter((i) => Number.isFinite(i) && i >= 0)
+    .reduce((s, idade) => s + linhaRenda[indice(tabelaSaude.faixasIdade, Math.floor(idade))], 0);
+}
+
 /** Base de contribuição: vencimento básico + GDIBGE + RT. */
 export function parcelasFixas(e, tabela) {
   const d = degrau(tabela, e.classe, e.padrao);

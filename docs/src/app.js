@@ -1,4 +1,4 @@
-import { calcularFolha, comparar, formatarReais, valorFuncao, nomeFuncao } from './calculo.js';
+import { calcularFolha, comparar, formatarReais, valorFuncao, nomeFuncao, calcularSaude, parcelasFixas } from './calculo.js';
 
 const CHAVE = 'calculadora-ibge:v1';
 const CAMPOS_REAIS = ['funcao', 'substituicao', 'saudeSuplementar', 'outrosDescontos', 'adiantamentoPago'];
@@ -24,11 +24,18 @@ function listaDegraus(tabela) {
   return tabela.classes.flatMap(({ classe, padroes }) => padroes.map((p) => `${classe}-${p}`));
 }
 
+function lerIdades(texto) {
+  return String(texto ?? '').split(/[;,\s]+/).filter(Boolean).map(Number).filter((n) => Number.isFinite(n) && n >= 0 && n <= 120);
+}
+
 function lerFormulario(form, funcoes) {
   const f = form.elements;
   const escolha = f.funcaoEscolha.value;
   const livre = escolha === 'outro';
   form.querySelector('.funcao-livre').hidden = !livre;
+  const modo = f.saudeModo.value;
+  form.querySelector('.saude-auto').hidden = modo !== 'auto';
+  form.querySelector('.saude-manual').hidden = modo !== 'manual';
   const tem13 = f.primeiraParcela13.checked || f.segundaParcela13.checked;
   form.querySelector('.opcoes-13').hidden = !tem13;
   form.querySelectorAll('.so-segunda').forEach((el) => { el.hidden = !f.segundaParcela13.checked; });
@@ -45,7 +52,10 @@ function lerFormulario(form, funcoes) {
     funcao: livre ? lerReais(f.funcao.value) : valorFuncao(funcoes, escolha),
     descricaoFuncao: livre ? 'Função comissionada' : `Função comissionada (${nomeFuncao(escolha)})`,
     substituicao: lerReais(f.substituicao.value),
-    saudeSuplementar: lerReais(f.saudeSuplementar.value),
+    saudeModo: modo,
+    idadeTitular: f.idadeTitular.value === '' ? null : Number(f.idadeTitular.value),
+    idadesDependentes: f.idadesDependentes.value,
+    saudeSuplementar: modo === 'manual' ? lerReais(f.saudeSuplementar.value) : 0,
     auxilioAlimentacao: f.auxilioAlimentacao.checked,
     regime: f.regime.value,
     aliquotaFunpresp: Number(f.aliquotaFunpresp.value),
@@ -71,7 +81,13 @@ function preencherFormulario(form, e) {
   f.funcao.value = f.funcaoEscolha.value === 'outro' ? escreverReais(e.funcao) : '';
   form.querySelector('.funcao-livre').hidden = f.funcaoEscolha.value !== 'outro';
   f.substituicao.value = escreverReais(e.substituicao);
-  f.saudeSuplementar.value = escreverReais(e.saudeSuplementar);
+  const modo = e.saudeModo ?? (e.saudeSuplementar ? 'manual' : 'nenhum');
+  f.saudeModo.value = modo;
+  f.idadeTitular.value = e.idadeTitular ?? '';
+  f.idadesDependentes.value = e.idadesDependentes ?? '';
+  f.saudeSuplementar.value = modo === 'manual' ? escreverReais(e.saudeSuplementar) : '';
+  form.querySelector('.saude-auto').hidden = modo !== 'auto';
+  form.querySelector('.saude-manual').hidden = modo !== 'manual';
   f.auxilioAlimentacao.checked = e.auxilioAlimentacao;
   f.regime.value = e.regime;
   f.aliquotaFunpresp.value = String(e.aliquotaFunpresp);
@@ -155,7 +171,7 @@ function montarFuncoes(select, funcoes) {
 function padraoInicial(degraus) {
   const base = {
     classe: 'A', padrao: 'I', titulacao: 'nenhuma', pontosInstitucional: 80, pontosIndividual: 20,
-    funcaoEscolha: '', funcao: 0, substituicao: 0, saudeSuplementar: 0, auxilioAlimentacao: true, regime: 'RPC',
+    funcaoEscolha: '', funcao: 0, substituicao: 0, saudeModo: 'nenhum', saudeSuplementar: 0, auxilioAlimentacao: true, regime: 'RPC',
     aliquotaFunpresp: 850, dependentesIR: 0, sindicalizado: false, outrosDescontos: [],
   };
   const [classe, padrao] = degraus[1].split('-');
@@ -163,10 +179,11 @@ function padraoInicial(degraus) {
 }
 
 async function iniciar() {
-  const [tabela, parametros, funcoes] = await Promise.all([
+  const [tabela, parametros, funcoes, saude] = await Promise.all([
     carregar('dados/tabela-superior-2026-04.json'),
     carregar('dados/parametros-2026.json'),
     carregar('dados/funcoes-2026-01.json'),
+    carregar('dados/saude-suplementar-2026-04.json'),
   ]);
   const degraus = listaDegraus(tabela);
   let salvos;
@@ -182,7 +199,13 @@ async function iniciar() {
     secoes.forEach((secao, i) => {
       const erro = secao.querySelector('.erro');
       try {
-        const e = entradas[i];
+        const e = { ...entradas[i] };
+        if (e.saudeModo === 'auto') {
+          const f = parcelasFixas(e, tabela);
+          const renda = f.vencimentoBasico + f.gdibgeInstitucional + f.gdibgeIndividual + f.rt + e.funcao;
+          const idades = e.idadeTitular == null ? [] : [e.idadeTitular, ...lerIdades(e.idadesDependentes)];
+          e.saudeSuplementar = calcularSaude(saude, renda, idades);
+        }
         folhas[i] = calcularFolha(e, tabela, parametros, {
           primeiraParcela13: e.primeiraParcela13,
           segundaParcela13: e.segundaParcela13,
